@@ -13,7 +13,7 @@
   document.getElementById("affil").hidden = !S.affiliations.length && !Object.keys(S.notes).length;
   document.getElementById("authors").innerHTML = S.authors.map((a) => {
     const sup = [many ? a.aff.join(",") : "", a.note].filter(Boolean).join("");
-    const name = a.url ? `<a href="${esc(a.url)}">${mark(a.name)}</a>` : mark(a.name);
+    const name = a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${mark(a.name)}</a>` : mark(a.name);
     return `<span class="au">${name}${sup ? `<sup>${esc(sup)}</sup>` : ""}</span>`;
   }).join(", ");
   document.getElementById("affil").innerHTML = S.affiliations.map((x, i) => `<span class="au">${many ? `<sup>${i + 1}</sup>` : ""}${mark(x)}</span>`).join(", ") +
