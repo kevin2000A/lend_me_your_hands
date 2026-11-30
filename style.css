@@ -133,6 +133,15 @@ figure { margin: 0; }
 .flow img { display: block; width: 100%; height: auto; }
 .flow video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; transition: opacity .5s ease; }
 .flow video.playing { opacity: 1; }
+/* A figure with two modes. A switch picks the mode, and the image, the loop and the caption of the other mode are hidden. */
+.switch { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--band); }
+.switch button { font: 600 15px var(--sans); color: var(--ink-soft); background: transparent; border: 0; border-radius: 999px; padding: 7px 20px; cursor: pointer; transition: background .25s var(--ease), color .25s var(--ease); }
+.switch button:hover { color: var(--ink); }
+.switch button[aria-pressed="true"] { background: var(--dark); color: #fff; }
+.modes .flow img { transition: opacity .35s ease; }
+.modes .flow img + img { position: absolute; inset: 0; height: 100%; }
+.modes[data-mode="train"] .flow [data-m="infer"], .modes[data-mode="infer"] .flow [data-m="train"] { opacity: 0; }
+.modes[data-mode="train"] figcaption[data-m="infer"], .modes[data-mode="infer"] figcaption[data-m="train"] { display: none; }
 .wide { border-radius: var(--radius); border: 1px solid var(--line); aspect-ratio: 12 / 5; overflow: hidden; }
 .wide img { width: 100%; height: 100%; object-fit: cover; }
 figcaption { font-size: 15px; line-height: 1.5; color: var(--muted); margin-top: 14px; max-width: var(--prose); }
@@ -318,7 +327,7 @@ nav ul a:hover::after { transform: none; }
   .chart .pop { opacity: 1; transition: none; }
   .chart .wipe { stroke-dashoffset: 0; transition: none; }
   .chart .ring-list li { opacity: 1; transform: none; transition: none; }
-  .btn, .btn::before, nav ul a::after { transition: none; }
+  .btn, .btn::before, nav ul a::after, .switch button, .modes .flow img, .flow video { transition: none; }
 }
 
 @media (max-width: 1000px) {

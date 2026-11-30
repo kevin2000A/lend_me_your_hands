@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models">
 <meta property="og:description" content="A world action model pretrained on 17.5k hours of egocentric human video, with no robot data in pretraining.">
-<meta property="og:image" content="https://kevin2000a.github.io/assets/video/teaser.jpg">
+<meta property="og:image" content="https://kevin2000a.github.io/lend_me_your_hands/assets/video/teaser.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,24 +113,24 @@
       <article class="subsec" id="model">
       <h3>World action model</h3>
       <p>The model is a plain world action model. A video expert initialized from Wan2.2 predicts future frames, an action expert predicts a chunk of 32 actions, and a frozen understanding expert encodes the instruction and the current observation. Actions attend only to the current frame, so no video is generated at inference.</p>
-      <figure class="fig">
-        <div class="flow">
-          <img src="assets/fig/architecture.png" alt="Architecture. Video expert, action expert and understanding expert with shared attention and the attention mask" loading="lazy" width="1405" height="905">
-          <video class="lazy" data-still data-src="assets/video/flow_architecture.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <figure class="fig modes" data-mode="train">
+        <div class="switch" role="group" aria-label="Mode shown in the figure">
+          <button type="button" data-set="train" aria-pressed="true">Training</button>
+          <button type="button" data-set="infer" aria-pressed="false">Inference</button>
         </div>
-        <figcaption>The world action model with its three experts and the attention mask.</figcaption>
+        <div class="flow">
+          <img data-m="train" src="assets/fig/architecture_train.png" alt="Training. Current and future frames pass through the video expert and actions through the action expert, each up to its flow matching loss, while the frozen understanding expert feeds the action expert" loading="lazy" width="1404" height="904">
+          <img data-m="infer" src="assets/fig/architecture_infer.png" alt="Inference. Only the current frame passes through the video expert, the action expert reads it through the shared attention, and the branch of future frames is skipped" loading="lazy" width="1404" height="904">
+          <video data-m="train" class="lazy" data-still data-src="assets/video/flow_architecture_train.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <video data-m="infer" class="lazy" data-still data-src="assets/video/flow_architecture_infer.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <figcaption data-m="train"><b>Training.</b> Both experts are trained with flow matching, the video expert on future frames and the action expert on actions. The understanding expert stays frozen.</figcaption>
+        <figcaption data-m="infer"><b>Inference.</b> Only the current frame enters the video expert. The action expert reads it through the shared attention, and no future frame is generated.</figcaption>
       </figure>
       </article>
       <article class="subsec" id="data">
       <h3>From hands to actions</h3>
       <p>Human and robot data share one 80-dimensional layout for the state and the action. The wrist gives the end-effector position, a frame on the palm gives its orientation, and the distance from the thumb tip to the index and middle fingertips gives the gripper opening.</p>
-      <figure class="fig">
-        <div class="flow">
-          <img src="assets/fig/hands.png" alt="From raw egocentric video to hand masks, 3D hands, and wrist end effectors with a virtual gripper in the camera frame" loading="lazy" width="1820" height="948">
-          <video class="lazy" data-still data-src="assets/video/flow_hands.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-        </div>
-        <figcaption>Six sources come with 3D hand annotations. For the two video-only sources, we reconstruct hands and cameras with SAM3 and HaWoR.</figcaption>
-      </figure>
       <figure class="fig media">
         <div class="player"><video class="lazy" data-src="assets/video/hand.mp4" poster="assets/video/hand.jpg" muted loop playsinline preload="none"
           aria-label="A reconstructed pair of hands turns into two parallel grippers, shown with the camera that recorded them"></video></div>

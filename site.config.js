@@ -31,5 +31,9 @@ window.SITE = {
     checkpoints: "",
   },
   // BibTeX entry as one string between backticks. Leave empty to hide the block.
-  bibtex: "",
+  bibtex: `@misc{song2026lend,
+  title  = {Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models},
+  author = {Song, Kaiwen and Wang, Tenghui and Ren, Kerui and He, Yuping and Cui, Jinkai and Guo, Haoyu and Shen, Chunhua and Lu, Tao and Dong, Junting and Yu, Mulin and Zhang, Juyong},
+  year   = {2026}
+}`,
 };

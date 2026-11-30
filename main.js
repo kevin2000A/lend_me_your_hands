@@ -51,6 +51,12 @@
   // The loop of a pipeline figure is shown once it actually plays. Until then, and with reduced motion, the image stays.
   document.querySelectorAll(".flow video").forEach((v) => v.addEventListener("playing", () => v.classList.add("playing")));
 
+  // The switch of a figure with two modes
+  document.querySelectorAll(".modes").forEach((fig) => fig.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => {
+    fig.dataset.mode = b.dataset.set;
+    fig.querySelectorAll(".switch button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  })));
+
   // Mark the current section or subsection in the list, and list the subsections of the current section only.
   const links = [...document.querySelectorAll(".toc a")];
   const targets = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
