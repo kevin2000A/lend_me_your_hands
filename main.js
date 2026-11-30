@@ -2,6 +2,9 @@
 // the list of sections, and the BibTeX copy button.
 (() => {
   const S = window.SITE;
+  // The page language can load a dictionary, and a page in a subfolder says where the shared files are.
+  const tr = (s) => (window.T && window.T[s]) || s;
+  const BASE = document.documentElement.dataset.base || "";
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const mark = (s) => (/TODO/.test(s) ? `<span class="todo">${esc(s)}</span>` : esc(s));
 
@@ -16,8 +19,8 @@
     const name = a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${mark(a.name)}</a>` : mark(a.name);
     return `<span class="au">${name}${sup ? `<sup>${esc(sup)}</sup>` : ""}</span>`;
   }).join(", ");
-  document.getElementById("affil").innerHTML = S.affiliations.map((x, i) => `<span class="au">${many ? `<sup>${i + 1}</sup>` : ""}${mark(x)}</span>`).join(", ") +
-    (Object.keys(S.notes).length ? "<br>" : "") + Object.entries(S.notes).map(([k, v]) => `<span class="au"><sup>${esc(k)}</sup>${esc(v)}</span>`).join(" &emsp; ");
+  document.getElementById("affil").innerHTML = S.affiliations.map((x, i) => `<span class="au">${many ? `<sup>${i + 1}</sup>` : ""}${mark(tr(x))}</span>`).join(", ") +
+    (Object.keys(S.notes).length ? "<br>" : "") + Object.entries(S.notes).map(([k, v]) => `<span class="au"><sup>${esc(k)}</sup>${esc(tr(v))}</span>`).join(" &emsp; ");
   document.querySelectorAll("[data-link]").forEach((a) => {
     const url = S.links[a.dataset.link];
     if (url) a.href = url;
@@ -29,7 +32,7 @@
   // Example clips of the gallery
   const CLIPS = ["egodex_legos", "egoverse_lightwheel", "egodex_cards", "egoverse_microagi", "egodex_color", "egoverse_mecka", "egodex_braid", "egoverse_aria", "egoverse_microagi2"];
   document.getElementById("gallery").innerHTML = CLIPS.map((n, i) =>
-    `<div class="tile" style="--i:${i}"><video class="lazy" data-src="assets/clips/${n}.mp4" poster="assets/clips/${n}.jpg" muted loop playsinline preload="none"></video></div>`).join("");
+    `<div class="tile" style="--i:${i}"><video class="lazy" data-src="${BASE}assets/clips/${n}.mp4" poster="${BASE}assets/clips/${n}.jpg" muted loop playsinline preload="none"></video></div>`).join("");
 
   // The teaser starts by itself unless the visitor asked for less motion. Looping clips load and play only while visible.
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,7 +79,7 @@
   spy();
 
   document.getElementById("copy").addEventListener("click", async (ev) => {
-    try { await navigator.clipboard.writeText(S.bibtex); ev.target.textContent = "Copied"; }
-    catch { ev.target.textContent = "Select the text to copy"; }
+    try { await navigator.clipboard.writeText(S.bibtex); ev.target.textContent = tr("Copied"); }
+    catch { ev.target.textContent = tr("Select the text to copy"); }
   });
 })();

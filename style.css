@@ -27,6 +27,11 @@
   --gutter: clamp(16px, 5vw, 64px);
   --prose: 44rem;
 }
+/* Chinese pages: system CJK fonts behind the Latin face, looser lines, and no tight tracking on headings. */
+:lang(zh) { --sans: "Albert Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+:lang(zh) body { line-height: 1.8; }
+:lang(zh) main h2, :lang(zh) main h3, :lang(zh) .asks li, :lang(zh) .answer span { letter-spacing: 0; line-height: 1.35; }
+:lang(zh) .btn.soon::after { content: "即将发布"; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
@@ -47,6 +52,10 @@ nav .container { display: flex; align-items: center; justify-content: space-betw
 nav ul { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
 nav ul a { text-decoration: none; color: var(--ink-soft); }
 nav ul a:hover { color: var(--ink); }
+.lang { font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.nav-end { display: flex; align-items: center; gap: 12px; }
+.brand, .lang, .btn { white-space: nowrap; }
+.lang:hover { color: var(--ink); border-color: var(--ink); }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 15px var(--sans); text-decoration: none; cursor: pointer; transition: transform .18s var(--ease), background .18s var(--ease); }
 .btn { position: relative; overflow: hidden; isolation: isolate; }
 .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: translateY(102%); transition: transform .35s var(--ease); }
@@ -341,6 +350,8 @@ nav ul a:hover::after { transform: none; }
 }
 @media (max-width: 720px) {
   body { font-size: 17px; }
+  /* The links are repeated under the title, so the narrow navigation keeps only the language link. */
+  .nav-end .btn { display: none; }
   .pair, .pair.lean, .pair.inner { grid-template-columns: minmax(0, 1fr); }
   .frames { flex-direction: row; flex-wrap: wrap; }
   .frames img { flex: 1 1 40%; min-width: 0; }
