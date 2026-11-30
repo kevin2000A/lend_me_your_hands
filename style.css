@@ -42,8 +42,8 @@ img, video { max-width: 100%; display: block; }
 nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft); }
 nav .container { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.02em; text-decoration: none; }
-.brand-dot { width: 22px; height: 22px; border-radius: 6px; background: var(--ink); display: grid; place-items: center; }
-.brand-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+/* The mark is one frame of egocentric video: two arms reach in from below toward a point. */
+.brand-mark { width: 24px; height: 24px; flex: none; }
 nav ul { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
 nav ul a { text-decoration: none; color: var(--ink-soft); }
 nav ul a:hover { color: var(--ink); }
