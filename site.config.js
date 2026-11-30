@@ -11,7 +11,7 @@ window.SITE = {
     { name: "Yuping He", url: "", aff: [1], note: "" },
     { name: "Jinkai Cui", url: "", aff: [2], note: "" },
     { name: "Haoyu Guo", url: "", aff: [1], note: "" },
-    { name: "Chunhua Shen", url: "", aff: [4], note: "" },
+    { name: "Chunhua Shen", url: "", aff: [4, 1], note: "" },
     { name: "Tao Lu", url: "", aff: [1], note: "" },
     { name: "Junting Dong", url: "", aff: [1], note: "†" },
     { name: "Mulin Yu", url: "", aff: [1], note: "†" },
