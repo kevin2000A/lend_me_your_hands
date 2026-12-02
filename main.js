@@ -37,7 +37,8 @@
   // The teaser starts by itself unless the visitor asked for less motion. Looping clips load and play only while visible.
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const teaser = document.getElementById("teaser");
-  if (!calm) teaser.play().catch(() => {});
+  // The teaser sits below the cover, so it plays while it is on screen and rests otherwise.
+  if (!calm) new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) teaser.play().catch(() => {}); else teaser.pause(); }), { threshold: 0.2 }).observe(teaser);
   const lazy = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
     if (e.isIntersecting) {

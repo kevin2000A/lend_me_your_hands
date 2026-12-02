@@ -62,6 +62,7 @@
   tag(all(".qn"), "popin");
   tag(all(".answer"), "sweep");
   tag(all(".wide"), "rv");
+  tag(all(".hero"), "");
   tag(all(".facts, .gallery, #c-ring, #c-share"), "");
 
   // Reading progress under the navigation, and the wall of clips pulling back as it crosses the screen.
