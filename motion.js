@@ -66,12 +66,38 @@
   tag(all(".facts, .gallery, #c-ring, #c-share"), "");
 
   // Reading progress under the navigation, and the wall of clips pulling back as it crosses the screen.
+  // The letters of the cover title, so that they can appear one after another while the cover is pinned.
+  const cover = document.querySelector(".cover"), coverImg = cover && cover.querySelector("img");
+  if (cover) {
+    let k = 0;
+    cover.querySelectorAll(".cover-title").forEach((el) => [...el.childNodes].forEach((n) => {
+      if (n.nodeType !== 3) return;
+      const frag = document.createDocumentFragment();
+      [...n.textContent].forEach((c) => {
+        if (c === " ") { frag.append(" "); return; }
+        const sp = document.createElement("span");
+        sp.className = "cl"; sp.style.setProperty("--i", k++); sp.textContent = c;
+        frag.append(sp);
+      });
+      n.replaceWith(frag);
+    }));
+  }
   const bar = document.querySelector(".progress"), wall = document.querySelector(".wide img");
   let queued = false;
   const frame = () => {
     queued = false;
     const max = root.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max).toFixed(4) : 0})`;
+    if (cover) {
+      // Progress through the pinned cover. On an upright screen the view also travels from the robot to the meeting hands.
+      const span = cover.offsetHeight - innerHeight;
+      const p = span > 0 ? clamp(scrollY / span) : 1;
+      cover.style.setProperty("--p", p.toFixed(3));
+      // The title is complete at 0.62 and then holds until the pin lets go.
+      cover.style.setProperty("--t", clamp((p - 0.18) / 0.44).toFixed(3));
+      const e = clamp(p / 0.5), ease = e * e * (3 - 2 * e);
+      coverImg.style.objectPosition = innerWidth < innerHeight ? `${(3 + 31 * ease).toFixed(2)}% 50%` : "";
+    }
     if (wall) {
       const r = wall.parentElement.getBoundingClientRect();
       const p = clamp((innerHeight - r.top) / (innerHeight + r.height));
