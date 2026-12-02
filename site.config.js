@@ -6,7 +6,7 @@ window.SITE = {
   // aff lists positions in affiliations, starting at 1. Leave the list empty to hide authors and affiliations.
   authors: [
     { name: "Kaiwen Song", url: "", aff: [1, 2], note: "*" },
-    { name: "Tenghui Wang", url: "", aff: [3], note: "*" },
+    { name: "Tenghui Wang", url: "", aff: [3, 2], note: "*" },
     { name: "Kerui Ren", url: "https://cskrren.github.io/", aff: [3, 1], note: "" },
     { name: "Yuping He", url: "", aff: [1], note: "" },
     { name: "Jinkai Cui", url: "", aff: [2], note: "" },
@@ -25,7 +25,7 @@ window.SITE = {
   ],
   notes: { "*": "Equal contribution", "†": "Corresponding authors" },
   links: {                                     // an empty link shows the button as "coming soon"
-    paper: "",
+    paper: "https://kevin2000a.github.io/lend_me_your_hands/assets/paper.pdf",
     code: "",
     data: "",
     checkpoints: "",
