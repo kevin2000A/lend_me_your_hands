@@ -43,21 +43,28 @@ img, video { max-width: 100%; display: block; }
 .mark { background: linear-gradient(var(--accent), var(--accent)) 0 90.6% / 100% 36% no-repeat; white-space: nowrap; font-weight: 600; }
 
 /* Cover: one painting fills the first screen, with the title set in inscriptional capitals. The page starts below it. */
-@font-face { font-family: "Cinzel Decorative"; font-weight: 700; font-style: normal; font-display: swap; src: url("assets/fonts/cinzel-decorative-700.woff2") format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-style: normal; font-display: swap; src: url("assets/fonts/cinzel.woff2") format("woff2"); }
 .cover { position: relative; background: #d8ccb6; }
 .cover-pin { position: relative; height: 100vh; height: 100svh; min-height: 420px; overflow: hidden; }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 36% 50%; }
 .cover-pin::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 13%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
-/* The title floats in the middle of the painting: ivory capitals with a deep soft shadow, over a veil that darkens the
-   painting behind them. */
-.cover-pin::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(22, 14, 6, .62), rgba(22, 14, 6, .3)); opacity: .8; pointer-events: none; }
-.cover-title { position: absolute; left: 0; right: 0; top: 50%; z-index: 2; margin: 0; padding-inline: 16px; transform: translateY(-50%); text-align: center; font-family: "Cinzel Decorative", "Cinzel", Georgia, "Times New Roman", serif; font-weight: 700; font-size: clamp(38px, 7.4vw, 132px); line-height: 1.04; letter-spacing: .01em; color: #fdf8ec; text-shadow: 0 2px 0 rgba(30, 20, 10, .4), 0 10px 22px rgba(20, 12, 4, .45), 0 26px 60px rgba(20, 12, 4, .55); }
+/* The title floats in the middle of the painting as a gilded inscription: carved capitals filled with a band of gold
+   tones, with a bronze lower edge and a deep soft shadow, between two Greek key borders, over a veil that darkens the painting. */
+.cover-pin::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(22, 14, 6, .66), rgba(22, 14, 6, .32)); opacity: .8; pointer-events: none; }
+.cover-title { --gold: linear-gradient(180deg, #fff6d0 16%, #f2d27c 31%, #cb9a31 47%, #8a5a10 55%, #e4bd5c 67%, #fce9a8 80%, #a8751f 93%);
+  position: absolute; left: 0; right: 0; top: 50%; z-index: 2; margin: 0; padding: 0 16px 0 calc(16px + .07em); transform: translateY(-50%); text-align: center;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif; font-weight: 800; font-size: clamp(34px, 7vw, 124px); line-height: 1.12; letter-spacing: .07em; text-transform: uppercase;
+  background: var(--gold) 0 .54em / 100% 1.12em repeat-y; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 .02em 0 rgba(58, 34, 4, .9)) drop-shadow(0 .1em .2em rgba(20, 12, 4, .6)); }
+.cover-title::before, .cover-title::after { content: ""; display: block; width: min(80%, 8.4em); height: .2em; margin: 0 auto .34em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 9H20M16 9V1H4V6H11' fill='none' stroke='%23e2b95a' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E") center / auto 100% repeat-x; }
+.cover-title::after { margin: .32em auto 0; transform: scaleY(-1); }
 .cover-next { position: absolute; left: 50%; bottom: clamp(18px, 4vh, 40px); z-index: 3; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; display: grid; place-items: center; background: rgba(248, 248, 248, .82); border: 1px solid rgba(42, 32, 22, .25); }
 .cover-next i { width: 11px; height: 11px; margin-top: -5px; border-right: 2px solid #2a2016; border-bottom: 2px solid #2a2016; transform: rotate(45deg); }
 .cover-next:hover { background: var(--bg); }
 /* On an upright screen only a narrow strip of the painting fits, so the title is set larger against the width. */
 @media (max-aspect-ratio: 1/1) {
-  .cover-title { font-size: clamp(38px, 11.5vw, 92px); }
+  .cover-title { font-size: clamp(30px, 9.6vw, 92px); }
 }
 
 /* Nav */
@@ -323,7 +330,14 @@ footer .container { display: flex; justify-content: space-between; }
 .anim .cover-pin::before { opacity: calc(var(--t, 0) * .9); }
 .anim .cover img { transform: scale(calc(1 + var(--t, 0) * .035)); }
 .anim .cover-title { transform: translateY(calc(-50% + (1 - var(--t, 0)) * 28px)); }
-.anim .cover-title .cl { display: inline-block; --o: clamp(0, calc((var(--t, 0) * 19 - var(--i)) / 4), 1); opacity: var(--o); transform: translateY(calc((1 - var(--o)) * 18px)); }
+/* Each letter carries the gold itself, so it can fade in on its own, and a glint crosses the letters in turn. */
+@keyframes glint { 0%, 74% { background-position: 100% 0, 0 0; } 100% { background-position: 0% 0, 0 0; } }
+.anim .cover-title { background: none; }
+.anim .cover-title .cl { display: inline-block; --o: clamp(0, calc((var(--t, 0) * 19 - var(--i)) / 4), 1); opacity: var(--o); transform: translateY(calc((1 - var(--o)) * 18px));
+  background-image: linear-gradient(100deg, transparent 36%, rgba(255, 255, 255, .92) 50%, transparent 64%), var(--gold); background-size: 300% 100%, 100% 100%; background-position: 100% 0, 0 0; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text; animation: glint 6.5s linear calc(var(--i) * 75ms + 1.5s) infinite; }
+.anim .cover-title::before, .anim .cover-title::after { opacity: var(--t, 0); transform: scaleX(var(--t, 0)); }
+.anim .cover-title::after { transform: scaleX(var(--t, 0)) scaleY(-1); }
 .anim .cover-next { animation: up .9s var(--ease) 1.2s backwards, nudge 2.4s ease-in-out 2.4s infinite; opacity: clamp(0, calc(1 - var(--p, 0) * 5), 1); }
 .anim .hero:not(.on) h1 .wi { transform: translateY(125%); }
 .anim .hero:not(.on) :is(.venue, .title-sub, .authors, .affil, .actions, .board) { opacity: 0; }
