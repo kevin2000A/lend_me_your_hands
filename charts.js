@@ -128,7 +128,7 @@
   };
 
   // ---------------------------------------------------------------- Ring of processed hours by source
-  const RING = { EgoStandard: "#1f2a1c", EgoVerse: "#2f6b14", "Gen-HumanEgo": "#3f8f17", OpenAoE: "#52c116", EgoDex: "#63fe13", EgoPro: "#a6ff70",
+  const RING = { EgoStandard: "#26331f", EgoVerse: "#3f6b2e", "Gen-HumanEgo": "#5f8a4c", OpenAoE: "#86ac72", EgoDex: "#b9d8a6", EgoPro: "#d6e8ca",
     "Egocentric-10K": "#8a9185", Ego4D: "#c4c8c0" };
   const ring = (el) => {
     const total = D.sources.reduce((s, x) => s + x.h, 0), R = 100, r = 62, c = 110;
