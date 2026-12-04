@@ -98,11 +98,18 @@
       const { T1, T2 } = stops();
       const p1 = clamp(scrollY / T1), q = clamp((scrollY - T1) / (T2 - T1));
       cover.style.setProperty("--p", p1.toFixed(3));
-      cover.style.setProperty("--t", clamp((p1 - 0.08) / 0.8).toFixed(3));
+      // On an upright screen the title waits until the view has pushed in most of the way.
+      cover.style.setProperty("--t", (innerWidth < innerHeight ? clamp((p1 - 0.5) / 0.46) : clamp((p1 - 0.08) / 0.8)).toFixed(3));
       cover.style.setProperty("--q", smooth(0, 1, q).toFixed(3));
-      coverImg.style.objectPosition = innerWidth < innerHeight ? `${(3 + 31 * smooth(0, 0.85, p1)).toFixed(2)}% 50%` : "";
-      // The page fades in as it rises, so the painting shows through its first strip.
-      if (page) page.style.opacity = q >= 0.9 || scrollY >= T2 ? "" : smooth(0.1, 0.7, q).toFixed(3);
+      if (innerWidth < innerHeight) {
+        // Upright screen: from the whole painting across the width to the painting filling the height, always keeping
+        // the meeting fingers (38.5% across, 42% down) on a straight path from where they start to where they end.
+        const H = pin.offsetHeight, W = innerWidth, e = smooth(0, 0.8, p1);
+        const s = Math.pow(W / (2 * H), 1 - e) * (1 + 0.05 * smooth(0, 1, q));
+        const fx = 0.385, fy = 0.42;
+        const x = fx * W * (1 - e) + 0.5 * W * e, y = (0.46 * H - W / 4 + fy * W / 2) * (1 - e) + fy * H * e;
+        coverImg.style.transform = `translate(${(x - fx * 2 * H * s).toFixed(1)}px, ${(y - fy * H * s).toFixed(1)}px) scale(${s.toFixed(4)})`;
+      } else coverImg.style.transform = "";
     }
     if (wall) {
       const r = wall.parentElement.getBoundingClientRect();

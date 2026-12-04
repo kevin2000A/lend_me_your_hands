@@ -47,7 +47,7 @@ img, video { max-width: 100%; display: block; }
 .cover { position: relative; background: #d8ccb6; }
 .cover-pin { position: relative; height: 100vh; height: 100svh; min-height: 420px; overflow: hidden; }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 36% 50%; }
-.cover-pin::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 13%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.cover-pin::after { content: ""; position: absolute; inset: 0; z-index: 4; background: #170f07; opacity: 0; pointer-events: none; }
 /* The title floats in the middle of the painting as a gilded inscription: carved capitals filled with a band of gold
    tones, with a bronze lower edge and a deep soft shadow, between two Greek key borders, over a veil that darkens the painting. */
 .cover-pin::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(22, 14, 6, .66), rgba(22, 14, 6, .32)); opacity: .8; pointer-events: none; }
@@ -62,10 +62,21 @@ img, video { max-width: 100%; display: block; }
 .cover-next { position: absolute; left: 50%; bottom: clamp(18px, 4vh, 40px); z-index: 3; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; display: grid; place-items: center; background: rgba(248, 248, 248, .82); border: 1px solid rgba(42, 32, 22, .25); }
 .cover-next i { width: 11px; height: 11px; margin-top: -5px; border-right: 2px solid #2a2016; border-bottom: 2px solid #2a2016; transform: rotate(45deg); }
 .cover-next:hover { background: var(--bg); }
+.cover-back { display: none; }
 /* On an upright screen only a narrow strip of the painting fits, so the title is set larger against the width. */
 @media (max-aspect-ratio: 1/1) {
   .cover-title { font-size: clamp(30px, 9.6vw, 92px); }
 }
+
+/* The page is a sheet of scratch paper laid over the painting: a torn upper edge with the pale fibres a tear leaves, a
+   soft shadow under that edge, and a paper grain that is strongest near the tear and gone after about a screen, so that
+   the figures further down still sit on the flat page color. */
+.page { position: relative; isolation: isolate; background: var(--bg); }
+.page::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 46px; pointer-events: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 46' preserveAspectRatio='none'><path d='M0 46L0.0 22.3L11.8 18.1L18.0 11.7L32.8 16.5L41.6 7.7L54.2 8.7L67.3 2.6L77.9 6.2L91.8 8.1L97.8 14.5L105.8 30.0L116.0 27.8L129.1 32.9L140.0 33.5L147.9 32.1L162.2 27.2L169.3 29.0L173.9 28.9L186.7 31.7L194.5 32.2L200.5 32.2L207.6 33.7L216.6 35.3L223.8 21.3L238.0 19.2L244.3 6.1L255.8 10.0L265.3 4.0L274.8 2.5L287.7 6.9L299.7 9.8L310.2 15.4L319.4 14.6L328.8 14.1L340.0 18.8L345.7 33.1L350.3 34.5L360.5 31.6L373.8 35.2L381.2 35.8L388.5 32.2L393.8 25.0L405.2 31.0L416.0 31.8L428.8 34.2L440.5 29.5L454.9 27.5L461.5 30.0L471.7 29.5L476.3 34.6L489.6 28.9L501.8 29.9L508.9 32.7L518.5 28.6L526.7 21.2L540.4 19.9L553.3 14.6L564.6 10.5L578.5 9.1L585.0 8.1L594.7 12.4L600.2 10.6L613.9 4.8L622.9 2.6L632.4 12.6L641.8 24.3L652.2 27.4L667.3 33.9L675.9 30.1L692.8 29.1L697.9 32.5L704.5 35.8L721.5 32.5L732.3 36.5L743.1 31.9L754.3 33.8L762.6 31.9L767.4 34.4L774.4 34.3L779.2 33.4L792.9 32.2L799.2 31.6L814.1 34.2L816.4 29.6L831.9 32.9L844.7 36.3L850.6 34.0L858.9 28.8L864.3 36.2L874.2 29.0L880.0 32.3L892.4 33.6L901.1 30.8L909.8 32.1L919.4 31.1L932.6 29.9L942.6 34.9L953.4 29.9L964.0 32.2L973.8 28.8L987.3 33.6L999.4 35.5L1009.9 30.0L1022.1 29.7L1035.3 24.2L1045.5 23.3L1061.1 27.4L1071.1 23.8L1075.6 29.4L1088.0 33.0L1095.7 36.3L1105.6 31.5L1122.6 31.7L1124.7 35.6L1138.8 36.3L1144.0 34.9L1152.6 31.8L1164.4 27.3L1171.2 28.0L1186.1 28.3L1200.5 28.9L1212.8 27.7L1223.9 23.6L1235.9 19.5L1245.2 17.0L1257.3 25.6L1260.2 29.4L1274.6 33.9L1279.8 15.6L1289.4 13.1L1297.6 10.0L1309.7 4.3L1327.6 9.7L1340.8 6.4L1346.2 8.8L1354.0 13.1L1361.7 15.6L1378.2 18.4L1385.9 16.5L1395.7 18.2L1400.0 22.3L1400 46 Z' fill='%23ffffff' opacity='.9'/><path d='M0 46L0.0 24.0L10.7 19.8L19.5 14.5L30.4 19.3L40.0 13.6L54.0 10.3L68.7 9.0L79.5 9.0L92.5 13.3L99.8 18.4L107.2 31.6L117.5 33.8L129.9 38.0L141.6 36.0L147.3 38.0L160.4 32.1L167.8 30.9L175.1 35.3L187.1 36.8L192.7 37.8L202.3 37.3L208.3 38.0L217.5 38.0L224.0 25.5L237.3 22.7L246.3 9.0L256.3 12.8L263.9 9.5L275.1 9.0L288.1 11.0L297.5 13.4L310.2 19.7L321.0 16.7L326.4 18.7L338.6 20.7L344.3 34.9L352.4 36.6L360.6 38.0L373.3 38.0L381.5 38.0L388.3 35.2L394.2 31.3L406.5 35.0L415.2 34.6L427.2 36.5L438.5 31.4L453.4 32.7L462.1 34.1L472.6 35.9L478.2 38.0L489.8 31.7L500.6 32.1L509.1 35.0L516.6 34.9L526.2 25.2L540.1 21.6L555.0 17.4L563.8 14.9L576.1 15.3L584.2 11.8L592.3 16.1L601.8 12.5L615.5 10.0L621.5 9.0L631.1 14.1L644.1 28.3L652.5 33.7L666.8 36.6L676.9 32.6L691.3 32.5L698.6 38.0L706.4 38.0L719.2 38.0L731.2 38.0L745.2 38.0L752.2 38.0L760.2 38.0L767.6 38.0L774.0 38.0L780.1 38.0L790.7 38.0L801.2 38.0L811.7 38.0L818.0 34.3L830.3 38.0L844.9 38.0L851.1 38.0L859.3 34.9L865.0 38.0L874.9 33.9L880.0 38.0L893.0 38.0L902.1 32.5L909.5 35.9L917.8 34.9L930.8 36.4L941.2 38.0L951.9 31.6L966.5 38.0L975.2 34.4L989.3 38.0L1001.1 37.4L1010.6 34.7L1023.9 33.2L1033.3 29.0L1047.2 26.8L1061.2 31.3L1072.7 29.8L1077.9 31.5L1087.9 37.5L1093.5 38.0L1108.0 38.0L1120.4 38.0L1127.1 38.0L1136.4 38.0L1145.5 38.0L1152.7 38.0L1162.9 33.1L1172.8 33.2L1187.3 33.9L1200.6 35.2L1214.3 31.5L1225.5 26.5L1238.1 22.4L1245.8 22.5L1255.8 27.9L1261.6 32.5L1274.3 36.5L1281.4 20.1L1287.0 14.7L1297.6 14.9L1311.5 9.0L1326.2 14.3L1339.0 12.8L1347.1 14.6L1354.9 16.5L1362.3 20.3L1377.2 20.2L1383.6 22.8L1398.0 24.0L1400.0 24.0L1400 46 Z' fill='%23f8f8f8'/></svg>") left bottom / 1400px 46px repeat-x; filter: drop-shadow(0 -4px 5px rgba(20, 12, 4, .3)); }
+.page::after { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: 150vh; pointer-events: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .11 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .28  0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>");
+  -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
 
 /* Nav */
 .progress { position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
@@ -328,13 +339,20 @@ footer .container { display: flex; justify-content: space-between; }
    painting, which grows a little, blurs and darkens while the title lifts away. motion.js sets --p, --t and --q. */
 .anim .cover { height: 270vh; height: 270svh; }
 .anim .cover-pin { position: sticky; top: 0; }
-.anim .page { position: relative; z-index: 5; margin-top: -100vh; margin-top: -100svh; background: var(--bg); box-shadow: 0 -26px 60px rgba(20, 12, 4, .32); }
+.anim .page { z-index: 5; margin-top: -100vh; margin-top: -100svh; }
 .anim .cover-pin::before { opacity: calc(var(--t, 0) * .9); }
-.anim .cover-pin::after { top: 0; height: auto; z-index: 4; background: #170f07; opacity: calc(var(--q, 0) * .6); }
+.anim .cover-pin::after { opacity: calc(var(--q, 0) * .6); }
 .anim .cover img { transform: scale(calc(1 + var(--t, 0) * .035 + var(--q, 0) * .05)); filter: blur(calc(var(--q, 0) * 12px)); will-change: transform, filter; }
 .anim .cover-title { transform: translateY(calc(-50% + (1 - var(--t, 0)) * 28px - var(--q, 0) * 64px)); opacity: clamp(0, calc(1 - var(--q, 0) * 2.4), 1); }
 /* Each letter carries the gold itself, so it can fade in on its own, and a glint crosses the letters in turn. */
 @keyframes glint { 0%, 74% { background-position: 100% 0, 0 0; } 100% { background-position: 0% 0, 0 0; } }
+/* On an upright screen the painting is first shown whole, across the width, over a blurred copy of itself, and the view
+   then pushes in toward the meeting hands until the painting fills the height. motion.js sets the transform. */
+@keyframes cover-fade { from { opacity: 0; } }
+@media (max-aspect-ratio: 1/1) {
+  .anim .cover-back { display: block; position: absolute; inset: -8%; background: url("assets/fig/cover.jpg") 36% 50% / cover; filter: blur(22px) brightness(.7) saturate(.9); }
+  .anim .cover img { inset: auto; left: 0; top: 0; width: auto; max-width: none; height: 100%; aspect-ratio: 2 / 1; object-fit: fill; transform-origin: 0 0; animation-name: cover-fade; }
+}
 .anim .cover-title { background: none; }
 .anim .cover-title .cl { display: inline-block; --o: clamp(0, calc((var(--t, 0) * 19 - var(--i)) / 4), 1); opacity: var(--o); transform: translateY(calc((1 - var(--o)) * 18px));
   background-image: linear-gradient(100deg, transparent 36%, rgba(255, 255, 255, .92) 50%, transparent 64%), var(--gold); background-size: 300% 100%, 100% 100%; background-position: 100% 0, 0 0; background-repeat: no-repeat;
