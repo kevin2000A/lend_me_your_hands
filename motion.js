@@ -82,6 +82,10 @@
       n.replaceWith(frag);
     }));
   }
+  const page = document.querySelector(".page"), pin = cover && cover.querySelector(".cover-pin");
+  const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+  // Scroll positions of the two later stops: the finished title, and the top of the page.
+  const stops = () => { const T2 = page ? page.offsetTop : cover.offsetHeight - innerHeight; return { T1: Math.max(1, T2 - pin.offsetHeight), T2 }; };
   const bar = document.querySelector(".progress"), wall = document.querySelector(".wide img");
   let queued = false;
   const frame = () => {
@@ -89,14 +93,16 @@
     const max = root.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max).toFixed(4) : 0})`;
     if (cover) {
-      // Progress through the pinned cover. On an upright screen the view also travels from the robot to the meeting hands.
-      const span = cover.offsetHeight - innerHeight;
-      const p = span > 0 ? clamp(scrollY / span) : 1;
-      cover.style.setProperty("--p", p.toFixed(3));
-      // The title is complete at 0.62 and then holds until the pin lets go.
-      cover.style.setProperty("--t", clamp((p - 0.18) / 0.44).toFixed(3));
-      const e = clamp(p / 0.5), ease = e * e * (3 - 2 * e);
-      coverImg.style.objectPosition = innerWidth < innerHeight ? `${(3 + 31 * ease).toFixed(2)}% 50%` : "";
+      // The pinned cover. p1 runs from the bare painting to the finished title, q from there to the page covering it.
+      // On an upright screen the view also travels from the robot to the meeting hands during p1.
+      const { T1, T2 } = stops();
+      const p1 = clamp(scrollY / T1), q = clamp((scrollY - T1) / (T2 - T1));
+      cover.style.setProperty("--p", p1.toFixed(3));
+      cover.style.setProperty("--t", clamp((p1 - 0.08) / 0.8).toFixed(3));
+      cover.style.setProperty("--q", smooth(0, 1, q).toFixed(3));
+      coverImg.style.objectPosition = innerWidth < innerHeight ? `${(3 + 31 * smooth(0, 0.85, p1)).toFixed(2)}% 50%` : "";
+      // The page fades in as it rises, so the painting shows through its first strip.
+      if (page) page.style.opacity = q >= 0.9 || scrollY >= T2 ? "" : smooth(0.1, 0.7, q).toFixed(3);
     }
     if (wall) {
       const r = wall.parentElement.getBoundingClientRect();
@@ -108,6 +114,40 @@
   addEventListener("scroll", ask, { passive: true });
   addEventListener("resize", ask);
   frame();
+
+  // One turn of the wheel carries the view to the next stop of the cover instead of leaving it halfway. Below the top of
+  // the page scrolling is free. Scrolling up from inside the page stops at its top, and a new gesture returns to the cover.
+  if (cover && page) {
+    let gliding = false, shield = 0, quiet = 0;
+    const hold = (dir) => { shield = dir; clearTimeout(quiet); quiet = setTimeout(() => { shield = 0; }, 190); };
+    const glideTo = (to, ms) => {
+      gliding = true;
+      const from = scrollY, t0 = performance.now();
+      const step = (now) => {
+        const u = clamp((now - t0) / ms), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        scrollTo({ top: from + (to - from) * e, behavior: "instant" });
+        if (u < 1) requestAnimationFrame(step);
+        else { gliding = false; hold(Math.sign(to - from)); }
+      };
+      requestAnimationFrame(step);
+    };
+    addEventListener("wheel", (e) => {
+      const dy = e.deltaY;
+      if (e.ctrlKey || Math.abs(dy) < 1) return;
+      const { T1, T2 } = stops(), y = scrollY;
+      if (gliding) { e.preventDefault(); return; }
+      // The tail of the gesture that caused a glide must not start the next one.
+      if (shield && Math.sign(dy) === shield && y <= T2 + 2) { e.preventDefault(); hold(shield); return; }
+      if (y > T2 + 2) {
+        if (dy < 0 && y + dy <= T2) { e.preventDefault(); scrollTo({ top: T2, behavior: "instant" }); hold(-1); }
+        return;
+      }
+      if ((dy > 0 && y >= T2 - 2) || (dy < 0 && y <= 2)) return;
+      e.preventDefault();
+      glideTo(dy > 0 ? (y < T1 - 2 ? T1 : T2) : (y > T1 + 2 ? T1 : 0), 900);
+    }, { passive: false });
+    cover.querySelector(".cover-next").addEventListener("click", (e) => { e.preventDefault(); glideTo(stops().T2, 1300); });
+  }
 
   // The teaser leans toward the pointer.
   const hero = document.querySelector(".hero"), board = document.querySelector(".board");

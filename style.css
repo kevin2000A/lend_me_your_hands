@@ -323,13 +323,16 @@ footer .container { display: flex; justify-content: space-between; }
 @keyframes cover-in { from { opacity: 0; transform: scale(1.05); } }
 @keyframes nudge { 50% { transform: translateY(6px); } }
 .anim .cover img { animation: cover-in 2.2s var(--ease) backwards; }
-/* With motion the cover stays pinned for most of a screen of scrolling. The painting is alone at first, and the title
-   appears letter by letter as the visitor scrolls. motion.js sets --t, the progress of the title, and --p, of the whole pin. */
-.anim .cover { height: 200vh; height: 200svh; }
+/* With motion the cover is a pinned scene with three stops, after the page the user pointed to as a model.
+   First the painting alone. Then, over --t, the title appears letter by letter. Then, over --q, the page rises over the
+   painting, which grows a little, blurs and darkens while the title lifts away. motion.js sets --p, --t and --q. */
+.anim .cover { height: 270vh; height: 270svh; }
 .anim .cover-pin { position: sticky; top: 0; }
+.anim .page { position: relative; z-index: 5; margin-top: -100vh; margin-top: -100svh; background: var(--bg); box-shadow: 0 -26px 60px rgba(20, 12, 4, .32); }
 .anim .cover-pin::before { opacity: calc(var(--t, 0) * .9); }
-.anim .cover img { transform: scale(calc(1 + var(--t, 0) * .035)); }
-.anim .cover-title { transform: translateY(calc(-50% + (1 - var(--t, 0)) * 28px)); }
+.anim .cover-pin::after { top: 0; height: auto; z-index: 4; background: #170f07; opacity: calc(var(--q, 0) * .6); }
+.anim .cover img { transform: scale(calc(1 + var(--t, 0) * .035 + var(--q, 0) * .05)); filter: blur(calc(var(--q, 0) * 12px)); will-change: transform, filter; }
+.anim .cover-title { transform: translateY(calc(-50% + (1 - var(--t, 0)) * 28px - var(--q, 0) * 64px)); opacity: clamp(0, calc(1 - var(--q, 0) * 2.4), 1); }
 /* Each letter carries the gold itself, so it can fade in on its own, and a glint crosses the letters in turn. */
 @keyframes glint { 0%, 74% { background-position: 100% 0, 0 0; } 100% { background-position: 0% 0, 0 0; } }
 .anim .cover-title { background: none; }
