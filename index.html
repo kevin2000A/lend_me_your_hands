@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lend Me Your Hands</title>
+<meta name="description" content="Egocentric-only pretraining of world action models. A controlled study of how human video should be used, and a comparison with robot pretraining at scale.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models">
+<meta property="og:description" content="A world action model pretrained on 17.5k hours of egocentric human video, with no robot data in pretraining.">
+<meta property="og:image" content="https://kevin2000a.github.io/lend_me_your_hands/assets/video/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="zh-CN" href="zh/">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cinzel.woff2" crossorigin>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  // The motion layer hides a few elements until motion.js reveals them. If that script has not started after four seconds,
+  // the page falls back to its static form so that nothing stays hidden.
+  document.documentElement.classList.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "calm" : "anim");
+  setTimeout(function () { if (!window.MOTION) document.documentElement.classList.remove("anim"); }, 4000);
+</script>
+</head>
+<body>
+<section class="cover"><div class="cover-pin">
+  <div class="cover-back" aria-hidden="true"></div>
+  <picture>
+    <source srcset="assets/fig/cover.avif" type="image/avif">
+    <img src="assets/fig/cover.webp" alt="A fresco in the manner of the Creation of Adam, in which a reclining robot stretches out its hand and touches the finger of the Creator" width="1774" height="887" fetchpriority="high" decoding="async">
+  </picture>
+  <p class="cover-title" aria-hidden="true">Lend Me<br>Your Hands</p>
+  <a class="cover-next" href="#top" aria-label="Go to the page"><i aria-hidden="true"></i></a>
+</div></section>
+<div class="page"><div class="sheet">
+<nav><div class="container">
+  <a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="brand-clip"><rect width="64" height="64" rx="15"/></clipPath></defs><rect width="64" height="64" rx="15" fill="#1f2a1c"/><g clip-path="url(#brand-clip)" stroke="#f8f8f8" stroke-width="10" stroke-linecap="round"><path d="M5 64L24 36"/><path d="M59 64L40 36"/></g><circle cx="32" cy="19" r="6.5" fill="#63fe13"/></svg>Lend Me Your Hands</a>
+  <ul>
+    <li><a href="#summary">Overview</a></li><li><a href="#setup">Design</a></li><li><a href="#study">Study</a></li>
+    <li><a href="#scaling">Scaling</a></li><li><a href="#video">Video</a></li>
+  </ul>
+  <div class="nav-end">
+    <a class="lang" href="zh/" lang="zh-CN" hreflang="zh-CN">中文</a>
+    <a class="btn dark small" data-link="paper" href="#">Paper</a>
+  </div>
+</div><i class="progress" aria-hidden="true"></i></nav>
+
+<header class="container" id="top">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-text">
+      <p class="venue" id="venue" hidden></p>
+      <h1><span class="w"><span class="wi" style="--i:0">Lend</span></span> <span class="w"><span class="wi" style="--i:1">Me</span></span> <span class="w"><span class="wi" style="--i:2">Your</span></span> <span class="w"><span class="wi" style="--i:3">Hands</span></span></h1>
+      <p class="title-sub">Exploring <span class="mark">Egocentric-Only</span> Pretraining of World Action Models</p>
+      <p class="authors" id="authors"></p>
+      <p class="affil" id="affil"></p>
+      </div>
+      <div class="actions">
+        <a class="btn dark" data-link="paper" href="#">Paper</a>
+        <a class="btn" data-link="arxiv" href="#">arXiv</a>
+        <a class="btn" data-link="code" href="#">Code</a>
+        <a class="btn" data-link="data" href="#">Data</a>
+        <a class="btn" data-link="checkpoints" href="#">Checkpoints</a>
+      </div>
+    </div>
+    <figure class="board">
+      <video id="teaser" data-src="assets/video/teaser.mp4" data-poster="assets/video/teaser.webp" muted loop playsinline controls preload="none"
+        aria-label="A 40-second silent overview of the paper"></video>
+    </figure>
+  </div>
+</header>
+
+<div class="facts"><div class="container">
+  <div class="fact" style="--i:0"><b data-count="17.5" data-suffix="k h">17.5k h</b><span>of egocentric human video in pretraining</span></div>
+  <div class="fact" style="--i:1"><b>0 h</b><span>of robot data in pretraining</span></div>
+  <div class="fact" style="--i:2"><b data-count="94" data-suffix="%">94%</b><span>of the gain of robot pretraining on LIBERO-Plus</span></div>
+  <div class="fact" style="--i:3"><b data-count="83" data-suffix="%">83%</b><span>of the gain of robot pretraining on randomized RoboTwin</span></div>
+</div></div>
+
+<div class="container body">
+  <aside class="toc" aria-label="On this page">
+    <ol>
+      <li><a href="#summary">Overview</a><div class="subs"><ol><li><a href="#motivation">Why egocentric data</a></li></ol></div></li>
+      <li><a href="#setup">Study design</a><div class="subs"><ol><li><a href="#protocol">Protocol</a></li><li><a href="#model">World action model</a></li><li><a href="#data">From hands to actions</a></li><li><a href="#corpus">Egocentric corpus</a></li></ol></div></li>
+      <li><a href="#study">Five controlled questions</a><div class="subs"><ol><li><a href="#q1">Q1 Reference frame</a></li><li><a href="#q2">Q2 Joint supervision</a></li><li><a href="#q3">Q3 Video alone</a></li><li><a href="#q4">Q4 Rendered robot arms</a></li><li><a href="#q5">Q5 Camera motion</a></li></ol></div></li>
+      <li><a href="#scaling">Scaling egocentric pretraining</a><div class="subs"><ol><li><a href="#versus">Egocentric versus robot</a></li><li><a href="#comparison">Published methods</a></li></ol></div></li>
+      <li><a href="#video">Full video</a></li>
+            <li><a href="#cite">Resources</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <section id="summary">
+      <h2>Overview</h2>
+      <ul class="points">
+        <li><b>Egocentric-only pretraining.</b> A world action model pretrained on 17.5k hours of human video, with no robot data.</li>
+        <li><b>A recipe from five controlled questions.</b> Each varies one design choice under a fixed model and post-training protocol.</li>
+        <li><b>Close to robot pretraining.</b> 94% of the gain of robot pretraining on LIBERO-Plus and 83% on randomized RoboTwin, at the same number of training samples.</li>
+      </ul>
+      <article class="subsec" id="motivation">
+      <h3>Why egocentric data</h3>
+      <p>Robot demonstrations are costly to collect, while open egocentric human video has grown from about a thousand hours to a 100k-hour subset of a million-hour collection. Earlier studies show that it helps robot learning, but they differ in how the data is used, and several add robot data to pretraining. Two questions remain open.</p>
+      <figure class="wide">
+        <img src="assets/fig/wall.webp" alt="A curved wall of egocentric video clips from EgoDex, EgoVerse and Ego4D" loading="lazy">
+      </figure>
+      <ol class="asks">
+        <li>How should egocentric data be used in pretraining?</li>
+        <li>How much is it worth, compared with robot data?</li>
+      </ol>
+      </article>
+    </section>
+
+    <section id="setup">
+      <h2>Study design</h2>
+      <article class="subsec" id="protocol">
+      <h3>Egocentric-only pretraining</h3>
+      <p>Every model is pretrained on egocentric data only, post-trained on clean robot demonstrations with one fixed recipe, and evaluated out of domain, on the perturbations of LIBERO-Plus and the randomized scenes of RoboTwin.</p>
+      <figure class="fig">
+        <div class="flow">
+          <img src="assets/fig/protocol.webp" alt="Protocol. Pretraining on egocentric data only, post-training on LIBERO and on RoboTwin, and out-of-domain success rate on LIBERO-Plus and randomized RoboTwin" loading="lazy" width="1820" height="812">
+          <video class="lazy" data-still data-src="assets/video/flow_protocol.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <figcaption>The data efficiency protocol.</figcaption>
+      </figure>
+      </article>
+      <article class="subsec" id="model">
+      <h3>World action model</h3>
+      <p>The model is a plain world action model. A video expert initialized from Wan2.2 predicts future frames, an action expert predicts a chunk of 32 actions, and a frozen understanding expert encodes the instruction and the current observation. Actions attend only to the current frame, so no video is generated at inference.</p>
+      <figure class="fig modes" data-mode="train">
+        <div class="switch" role="group" aria-label="Mode shown in the figure">
+          <button type="button" data-set="train" aria-pressed="true">Training</button>
+          <button type="button" data-set="infer" aria-pressed="false">Inference</button>
+        </div>
+        <div class="flow">
+          <img data-m="train" src="assets/fig/architecture_train.webp" alt="Training. Current and future frames pass through the video expert and actions through the action expert, each up to its flow matching loss, while the frozen understanding expert feeds the action expert" loading="lazy" width="1404" height="904">
+          <img data-m="infer" src="assets/fig/architecture_infer.webp" alt="Inference. Only the current frame passes through the video expert, the action expert reads it through the shared attention, and the branch of future frames is skipped" loading="lazy" width="1404" height="904">
+          <video data-m="train" class="lazy" data-still data-src="assets/video/flow_architecture_train.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <video data-m="infer" class="lazy" data-still data-src="assets/video/flow_architecture_infer.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <figcaption data-m="train"><b>Training.</b> Both experts are trained with flow matching, the video expert on future frames and the action expert on actions. The understanding expert stays frozen.</figcaption>
+        <figcaption data-m="infer"><b>Inference.</b> Only the current frame enters the video expert. The action expert reads it through the shared attention, and no future frame is generated.</figcaption>
+      </figure>
+      </article>
+      <article class="subsec" id="data">
+      <h3>From hands to actions</h3>
+      <p>Human and robot data share one 80-dimensional layout for the state and the action. The wrist gives the end-effector position, a frame on the palm gives its orientation, and the distance from the thumb tip to the index and middle fingertips gives the gripper opening.</p>
+      <figure class="fig media">
+        <div class="player"><video class="lazy" data-src="assets/video/hand.mp4" data-poster="assets/video/hand.webp" muted loop playsinline preload="none"
+          aria-label="A reconstructed pair of hands turns into two parallel grippers, shown with the camera that recorded them"></video></div>
+        <figcaption>A reconstructed Ego4D clip. Hands become parallel grippers, and actions are expressed in the camera frame.</figcaption>
+      </figure>
+      </article>
+      <article class="subsec" id="corpus">
+      <h3>Egocentric corpus</h3>
+      <p>After filtering, 17.5k of 33k raw hours from eight public sources remain.</p>
+      <figure class="fig split-fig">
+        <div id="c-ring" class="chart ringbox"></div>
+        <div class="gallery" id="gallery"></div>
+        <figcaption>Processed hours of each source, with example clips. Sources marked † contain only video.</figcaption>
+      </figure>
+      </article>
+    </section>
+
+    <section id="study">
+      <h2>Five controlled questions</h2>
+      <p>Each question varies one design choice. Runs pretrain on EgoDex and EgoVerse for 10k steps unless stated otherwise, and the numbers are success rates on LIBERO-Plus in percent. Training from scratch reaches 70.83%.</p>
+
+      <article class="subsec q" id="q1">
+        <header><span class="qn">Q1</span><h3>Which reference frame of human actions benefits pretraining most?</h3></header>
+        <p class="answer"><span>The camera frame of each time step.</span></p>
+        <p>All three frames improve over training from scratch. The per-frame camera frame gains the most, because it keeps each action aligned with the hand in the matching future frame.</p>
+        <figure class="fig"><p class="sub">LIBERO-Plus</p><div id="c-q1" class="chart"></div></figure>
+      </article>
+
+      <article class="subsec q" id="q2">
+        <header><span class="qn">Q2</span><h3>Can human arm motions supervise joint actions without retargeting?</h3></header>
+        <p class="answer"><span>Yes, without retargeting.</span></p>
+        <p>We fit the bodies of EgoPro and EgoStandard to the SKEL model and supervise seven arm angles. This keeps performance under end-effector control on LIBERO-Plus and improves joint control on RoboTwin, whereas robot joint labels from inverse kinematics fall below the baseline.</p>
+        <div class="pair">
+          <figure class="fig"><p class="sub">LIBERO-Plus, end-effector control</p><div id="c-q2a" class="chart"></div></figure>
+          <figure class="fig"><p class="sub">RoboTwin, joint control</p><div id="c-q2b" class="chart"></div></figure>
+        </div>
+      </article>
+
+      <article class="subsec q" id="q3">
+        <header><span class="qn">Q3</span><h3>Is egocentric video alone sufficient to obtain most of the benefit?</h3></header>
+        <p class="answer"><span>No, actions are needed.</span></p>
+        <p>At the learning rate of the study, pretraining the video expert alone stays below training from scratch and falls with longer training. A lower rate turns that around, yet video alone remains about four points behind joint pretraining at every length.</p>
+        <figure class="fig">
+          <p class="sub">LIBERO-Plus</p>
+          <ul class="legend"><li><i class="dot" style="background:var(--c-human)"></i>Video and actions</li><li><i class="sq" style="background:var(--c-robot)"></i>Video only, 5e-5</li><li><i class="di" style="background:var(--c-third)"></i>Video only, 1e-5</li><li><i class="dash"></i>Scratch</li></ul>
+          <div id="c-q3" class="chart"></div>
+        </figure>
+      </article>
+
+      <article class="subsec q" id="q4">
+        <header><span class="qn">Q4</span><h3>Is rendering human hands as robot arms necessary?</h3></header>
+        <p class="answer"><span>No overall gain.</span></p>
+        <p>On exactly the same clips, ego-to-robot video stays slightly behind the raw video at every length, and it lowers success under camera changes by 11.1 points.</p>
+        <div class="pair lean">
+          <figure class="fig">
+            <p class="sub">LIBERO-Plus</p>
+            <ul class="legend"><li><i class="dot" style="background:var(--c-human)"></i>Raw egocentric video</li><li><i class="sq" style="background:var(--c-robot)"></i>Ego-to-robot video</li><li><i class="dash"></i>Scratch</li></ul>
+            <div id="c-q4" class="chart"></div>
+          </figure>
+          <figure class="fig frames">
+            <img src="assets/fig/human.webp" alt="A frame of raw egocentric video with human hands" loading="lazy">
+            <img src="assets/fig/ego2robot.webp" alt="A frame of ego-to-robot video, in which the hands are rendered as robot arms" loading="lazy">
+            <figcaption>A frame of raw egocentric video and a frame of ego-to-robot video.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="subsec q" id="q5">
+        <header><span class="qn">Q5</span><h3>How does camera motion affect pretraining, and can camera conditioning compensate?</h3></header>
+        <p class="answer"><span>It hurts, and PRoPE recovers most of it.</span></p>
+        <p>On all eight sources, pretraining without camera conditioning falls 12.2 points below training from scratch under camera changes. Conditioning the video expert on camera motion through PRoPE restores 10.2 of them.</p>
+        <div class="pair">
+          <figure class="fig"><p class="sub">All perturbations</p><div id="c-q5a" class="chart"></div></figure>
+          <figure class="fig"><p class="sub">Camera changes only</p><div id="c-q5b" class="chart"></div></figure>
+        </div>
+      </article>
+    </section>
+
+    <section id="scaling">
+      <h2>Scaling egocentric pretraining</h2>
+      <article class="subsec" id="versus">
+      <h3>Egocentric versus robot pretraining</h3>
+      <p>The egocentric run applies the recipe to all 17.5k hours, and the robot run uses 8.3k hours of public robot data. Both use the same model, 90k steps and a batch of 1,024 samples, and the two corpora hold almost the same number of tokens.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Pretraining</th><th>Hours</th><th>Samples</th><th>Image tokens</th><th>Action tokens</th><th>Total tokens</th></tr></thead>
+          <tbody>
+            <tr><td><i class="dot" style="background:var(--c-human)"></i>Egocentric</td><td>17.5k</td><td>1.40B</td><td>202B</td><td>44.9B</td><td>247B</td></tr>
+            <tr><td><i class="sq" style="background:var(--c-robot)"></i>Robot</td><td>8.3k</td><td>770M</td><td>222B</td><td>24.6B</td><td>246B</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="fig">
+        <ul class="legend"><li><i class="dot" style="background:var(--c-human)"></i>Egocentric, 17.5k h</li><li><i class="sq" style="background:var(--c-robot)"></i>Robot, 8.3k h</li><li><i class="dash"></i>Scratch</li></ul>
+        <div class="pair inner">
+          <div><p class="sub">LIBERO-Plus</p><div id="c-scale0" class="chart"></div></div>
+          <div><p class="sub">RoboTwin, clean to randomized</p><div id="c-scale1" class="chart"></div></div>
+        </div>
+        <figcaption>Success rate against the number of pretraining samples, on a logarithmic axis.</figcaption>
+      </figure>
+      <p>Without any robot data, egocentric pretraining achieves about 90% of the improvement of robot pretraining, and the difference narrows with longer pretraining.</p>
+      <figure class="fig">
+        <p class="sub">Share of the gain of robot pretraining after 90k steps</p>
+        <div id="c-share" class="chart"></div>
+      </figure>
+      </article>
+      <article class="subsec" id="comparison">
+      <h3>Comparison with published methods</h3>
+      <p>Without robot data in pretraining, our model matches π<sub>0.5</sub> on randomized RoboTwin and stays 3.4 points below it on LIBERO-Plus. Baseline results are those reported by InternW0-Δ.</p>
+      <ul class="legend kinds"><li><i class="sq" style="background:var(--c-human)"></i>Human data</li><li><i class="sq" style="background:var(--c-robot)"></i>Robot data</li><li><i class="sq" style="background:var(--c-mixed)"></i>Robot and human data</li><li><i class="sq" style="background:var(--c-none)"></i>No embodied pretraining</li></ul>
+      <div class="pair">
+        <figure class="fig"><p class="sub">RoboTwin, clean to randomized</p><div id="c-robotwin" class="chart"></div></figure>
+        <figure class="fig"><p class="sub">LIBERO-Plus</p><div id="c-liberoplus" class="chart"></div></figure>
+      </div>
+      <details class="more">
+        <summary>Results on LIBERO-PRO and RoboDojo</summary>
+        <p>On LIBERO-PRO the model reaches 51.6% in total, between π<sub>0</sub> and π<sub>0.5</sub>. On RoboDojo it reaches a score of 12.53, above Fast-WAM and below OpenWAM-α and InternW0-Δ.</p>
+        <div class="pair">
+          <figure class="fig"><p class="sub">LIBERO-PRO, total over four perturbations</p><div id="c-liberopro" class="chart"></div></figure>
+          <figure class="fig"><p class="sub">RoboDojo, overall score on 42 tasks</p><div id="c-robodojo" class="chart"></div></figure>
+        </div>
+      </details>
+      </article>
+    </section>
+
+    <section id="video">
+      <h2>Full video</h2>
+      <figure class="fig media">
+        <div class="player tall"><video controls playsinline preload="none" data-poster="assets/video/full.webp" src="assets/video/full.mp4"></video></div>
+        <figcaption>Five minutes with narration.</figcaption>
+      </figure>
+    </section>
+
+    <section id="cite">
+      <h2>Resources</h2>
+      <p>Code, checkpoints, and processed egocentric annotations are publicly available below.</p>
+      <div class="actions">
+        <a class="btn dark" data-link="paper" href="#">Paper</a>
+        <a class="btn" data-link="arxiv" href="#">arXiv</a>
+        <a class="btn" data-link="code" href="#">Code</a>
+        <a class="btn" data-link="data" href="#">Data</a>
+        <a class="btn" data-link="checkpoints" href="#">Checkpoints</a>
+      </div>
+      <div class="code">
+        <div class="code-head"><span>BibTeX</span><button class="btn small" id="copy" type="button">Copy</button></div>
+        <pre id="bib"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer><div class="container"><span>Lend Me Your Hands</span><a href="#top">Back to top</a></div></footer>
+</div></div>
+
+<script src="site.config.js" defer></script>
+<script src="data.js" defer></script>
+<script src="charts.js" defer></script>
+<script src="main.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lend Me Your Hands</title>
+<meta name="description" content="仅用第一视角人类视频预训练世界动作模型。通过对照实验研究人类视频应当如何使用，并在同等规模下与机器人数据预训练比较。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models">
+<meta property="og:description" content="在 17.5k 小时第一视角人类视频上预训练的世界动作模型，预训练阶段不使用任何机器人数据。">
+<meta property="og:image" content="https://kevin2000a.github.io/lend_me_your_hands/assets/video/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/cinzel.woff2" crossorigin>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<script>
+  // The motion layer hides a few elements until motion.js reveals them. If that script has not started after four seconds,
+  // the page falls back to its static form so that nothing stays hidden.
+  document.documentElement.classList.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "calm" : "anim");
+  setTimeout(function () { if (!window.MOTION) document.documentElement.classList.remove("anim"); }, 4000);
+</script>
+</head>
+<body>
+<section class="cover"><div class="cover-pin">
+  <div class="cover-back" aria-hidden="true"></div>
+  <picture>
+    <source srcset="../assets/fig/cover.avif" type="image/avif">
+    <img src="../assets/fig/cover.webp" alt="一幅仿《创造亚当》的壁画，斜倚的机器人伸出手，指尖触到造物主的手指" width="1774" height="887" fetchpriority="high" decoding="async">
+  </picture>
+  <p class="cover-title" aria-hidden="true">Lend Me<br>Your Hands</p>
+  <a class="cover-next" href="#top" aria-label="进入页面"><i aria-hidden="true"></i></a>
+</div></section>
+<div class="page"><div class="sheet">
+<nav><div class="container">
+  <a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="brand-clip"><rect width="64" height="64" rx="15"/></clipPath></defs><rect width="64" height="64" rx="15" fill="#1f2a1c"/><g clip-path="url(#brand-clip)" stroke="#f8f8f8" stroke-width="10" stroke-linecap="round"><path d="M5 64L24 36"/><path d="M59 64L40 36"/></g><circle cx="32" cy="19" r="6.5" fill="#63fe13"/></svg>Lend Me Your Hands</a>
+  <ul>
+    <li><a href="#summary">概览</a></li><li><a href="#setup">设计</a></li><li><a href="#study">实验</a></li>
+    <li><a href="#scaling">规模化</a></li><li><a href="#video">视频</a></li>
+  </ul>
+  <div class="nav-end">
+    <a class="lang" href="../" lang="en" hreflang="en">English</a>
+    <a class="btn dark small" data-link="paper" href="#">论文</a>
+  </div>
+</div><i class="progress" aria-hidden="true"></i></nav>
+
+<header class="container" id="top">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-text">
+      <p class="venue" id="venue" hidden></p>
+      <h1><span class="w"><span class="wi" style="--i:0">Lend</span></span> <span class="w"><span class="wi" style="--i:1">Me</span></span> <span class="w"><span class="wi" style="--i:2">Your</span></span> <span class="w"><span class="wi" style="--i:3">Hands</span></span></h1>
+      <p class="title-sub">Exploring <span class="mark">Egocentric-Only</span> Pretraining of World Action Models</p>
+      <p class="authors" id="authors"></p>
+      <p class="affil" id="affil"></p>
+      </div>
+      <div class="actions">
+        <a class="btn dark" data-link="paper" href="#">论文</a>
+        <a class="btn" data-link="arxiv" href="#">arXiv</a>
+        <a class="btn" data-link="code" href="#">代码</a>
+        <a class="btn" data-link="data" href="#">数据</a>
+        <a class="btn" data-link="checkpoints" href="#">模型权重</a>
+      </div>
+    </div>
+    <figure class="board">
+      <video id="teaser" data-src="../assets/video/teaser.mp4" data-poster="../assets/video/teaser.webp" muted loop playsinline controls preload="none"
+        aria-label="40 秒的无声概览视频"></video>
+    </figure>
+  </div>
+</header>
+
+<div class="facts"><div class="container">
+  <div class="fact" style="--i:0"><b data-count="17.5" data-suffix="k 小时">17.5k 小时</b><span>预训练使用的第一视角人类视频</span></div>
+  <div class="fact" style="--i:1"><b>0 小时</b><span>预训练中使用的机器人数据</span></div>
+  <div class="fact" style="--i:2"><b data-count="94" data-suffix="%">94%</b><span>在 LIBERO-Plus 上达到机器人预训练增益的比例</span></div>
+  <div class="fact" style="--i:3"><b data-count="83" data-suffix="%">83%</b><span>在随机化 RoboTwin 上达到机器人预训练增益的比例</span></div>
+</div></div>
+
+<div class="container body">
+  <aside class="toc" aria-label="本页目录">
+    <ol>
+      <li><a href="#summary">概览</a><div class="subs"><ol><li><a href="#motivation">为什么用第一视角数据</a></li></ol></div></li>
+      <li><a href="#setup">研究设计</a><div class="subs"><ol><li><a href="#protocol">评测协议</a></li><li><a href="#model">世界动作模型</a></li><li><a href="#data">从人手到动作</a></li><li><a href="#corpus">第一视角数据集</a></li></ol></div></li>
+      <li><a href="#study">五个对照问题</a><div class="subs"><ol><li><a href="#q1">Q1 参考系</a></li><li><a href="#q2">Q2 关节监督</a></li><li><a href="#q3">Q3 仅用视频</a></li><li><a href="#q4">Q4 渲染机械臂</a></li><li><a href="#q5">Q5 相机运动</a></li></ol></div></li>
+      <li><a href="#scaling">第一视角预训练的规模化</a><div class="subs"><ol><li><a href="#versus">与机器人数据对比</a></li><li><a href="#comparison">与已有方法比较</a></li></ol></div></li>
+      <li><a href="#video">完整视频</a></li>
+            <li><a href="#cite">资源</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <section id="summary">
+      <h2>概览</h2>
+      <ul class="points">
+        <li><b>仅用第一视角数据预训练。</b>世界动作模型在 17.5k 小时的人类视频上预训练，不使用任何机器人数据。</li>
+        <li><b>由五个对照问题得到的方案。</b>每个问题在固定的模型和后训练协议下只改变一个设计选择。</li>
+        <li><b>接近机器人数据预训练。</b>在相同的训练样本数下，在 LIBERO-Plus 上达到机器人预训练增益的 94%，在随机化 RoboTwin 上达到 83%。</li>
+      </ul>
+      <article class="subsec" id="motivation">
+      <h3>为什么用第一视角数据</h3>
+      <p>机器人示教数据的采集成本很高，而公开的第一视角人类视频已经从约一千小时增长到百万小时级数据集中公开的十万小时子集。已有研究表明这类数据有助于机器人学习，但各项工作使用数据的方式不同，其中一些还在预训练中加入了机器人数据。有两个问题尚未回答。</p>
+      <figure class="wide">
+        <img src="../assets/fig/wall.webp" alt="由 EgoDex、EgoVerse 和 Ego4D 的第一视角视频片段组成的弧形墙面" loading="lazy">
+      </figure>
+      <ol class="asks">
+        <li>预训练中应当如何使用第一视角数据？</li>
+        <li>与机器人数据相比，它的价值有多大？</li>
+      </ol>
+      </article>
+    </section>
+
+    <section id="setup">
+      <h2>研究设计</h2>
+      <article class="subsec" id="protocol">
+      <h3>仅用第一视角数据预训练</h3>
+      <p>所有模型都只在第一视角数据上预训练，再用同一套固定方案在干净的机器人示教数据上后训练，最后在域外条件下评测，即 LIBERO-Plus 的各类扰动和 RoboTwin 的随机化场景。</p>
+      <figure class="fig">
+        <div class="flow">
+          <img src="../assets/fig/protocol.webp" alt="评测协议。仅用第一视角数据预训练，在 LIBERO 和 RoboTwin 上后训练，在 LIBERO-Plus 和随机化 RoboTwin 上评测域外成功率" loading="lazy" width="1820" height="812">
+          <video class="lazy" data-still data-src="../assets/video/flow_protocol.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <figcaption>数据效率评测协议。</figcaption>
+      </figure>
+      </article>
+      <article class="subsec" id="model">
+      <h3>世界动作模型</h3>
+      <p>模型是一个结构简洁的世界动作模型。视频专家由 Wan2.2 初始化，负责预测未来帧。动作专家预测长度为 32 的动作片段。冻结的理解专家编码语言指令和当前观测。动作只关注当前帧，因此推理时不需要生成视频。</p>
+      <figure class="fig modes" data-mode="train">
+        <div class="switch" role="group" aria-label="图中显示的模式">
+          <button type="button" data-set="train" aria-pressed="true">训练</button>
+          <button type="button" data-set="infer" aria-pressed="false">推理</button>
+        </div>
+        <div class="flow">
+          <img data-m="train" src="../assets/fig/architecture_train.webp" alt="训练。当前帧和未来帧经过视频专家，动作经过动作专家，各自到达流匹配损失，冻结的理解专家为动作专家提供条件" loading="lazy" width="1404" height="904">
+          <img data-m="infer" src="../assets/fig/architecture_infer.webp" alt="推理。只有当前帧经过视频专家，动作专家通过共享注意力读取它，未来帧的分支被跳过" loading="lazy" width="1404" height="904">
+          <video data-m="train" class="lazy" data-still data-src="../assets/video/flow_architecture_train.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <video data-m="infer" class="lazy" data-still data-src="../assets/video/flow_architecture_infer.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <figcaption data-m="train"><b>训练。</b>两个专家都用流匹配训练，视频专家学习未来帧，动作专家学习动作。理解专家保持冻结。</figcaption>
+        <figcaption data-m="infer"><b>推理。</b>只有当前帧进入视频专家。动作专家通过共享注意力读取它，不生成任何未来帧。</figcaption>
+      </figure>
+      </article>
+      <article class="subsec" id="data">
+      <h3>从人手到动作</h3>
+      <p>人类数据和机器人数据的状态与动作共用同一个 80 维布局。手腕给出末端执行器的位置，手掌上的坐标系给出它的朝向，拇指指尖到食指和中指指尖的距离给出夹爪的开合量。</p>
+      <figure class="fig media">
+        <div class="player"><video class="lazy" data-src="../assets/video/hand.mp4" data-poster="../assets/video/hand.webp" muted loop playsinline preload="none"
+          aria-label="重建出的一双手变成两个平行夹爪，并显示拍摄它们的相机"></video></div>
+        <figcaption>一段重建后的 Ego4D 视频。人手被映射为平行夹爪，动作在相机坐标系下表示。</figcaption>
+      </figure>
+      </article>
+      <article class="subsec" id="corpus">
+      <h3>第一视角数据集</h3>
+      <p>八个公开数据源共 33k 小时的原始视频，经过筛选后保留 17.5k 小时。</p>
+      <figure class="fig split-fig">
+        <div id="c-ring" class="chart ringbox"></div>
+        <div class="gallery" id="gallery"></div>
+        <figcaption>各数据源处理后的时长和示例片段。标有 † 的数据源只提供视频。</figcaption>
+      </figure>
+      </article>
+    </section>
+
+    <section id="study">
+      <h2>五个对照问题</h2>
+      <p>每个问题只改变一个设计选择。除特别说明外，各组实验都在 EgoDex 和 EgoVerse 上预训练 10k 步，数值为 LIBERO-Plus 上的成功率，单位为百分比。从头训练的成功率为 70.83%。</p>
+
+      <article class="subsec q" id="q1">
+        <header><span class="qn">Q1</span><h3>哪一种人类动作参考系对预训练最有利？</h3></header>
+        <p class="answer"><span>每个时刻各自的相机坐标系。</span></p>
+        <p>三种参考系都优于从头训练。逐帧相机坐标系的提升最大，因为它让每个动作与对应未来帧中的手保持对齐。</p>
+        <figure class="fig"><p class="sub">LIBERO-Plus</p><div id="c-q1" class="chart"></div></figure>
+      </article>
+
+      <article class="subsec q" id="q2">
+        <header><span class="qn">Q2</span><h3>人体手臂运动能否不经重定向直接监督关节动作？</h3></header>
+        <p class="answer"><span>可以，不需要重定向。</span></p>
+        <p>我们用 SKEL 模型拟合 EgoPro 和 EgoStandard 中的人体，并监督七个手臂关节角。这样做在 LIBERO-Plus 的末端控制下保持了性能，在 RoboTwin 的关节控制下带来了提升，而由逆运动学得到的机器人关节标签则低于基线。</p>
+        <div class="pair">
+          <figure class="fig"><p class="sub">LIBERO-Plus，末端控制</p><div id="c-q2a" class="chart"></div></figure>
+          <figure class="fig"><p class="sub">RoboTwin，关节控制</p><div id="c-q2b" class="chart"></div></figure>
+        </div>
+      </article>
+
+      <article class="subsec q" id="q3">
+        <header><span class="qn">Q3</span><h3>只用第一视角视频是否足以获得大部分收益？</h3></header>
+        <p class="answer"><span>不能，需要动作监督。</span></p>
+        <p>在本研究使用的学习率下，只预训练视频专家的结果低于从头训练，而且随训练变长还会下降。换成更低的学习率后结论反过来，但各个训练长度下仍然比联合预训练低大约四个点。</p>
+        <figure class="fig">
+          <p class="sub">LIBERO-Plus</p>
+          <ul class="legend"><li><i class="dot" style="background:var(--c-human)"></i>视频和动作</li><li><i class="sq" style="background:var(--c-robot)"></i>仅视频，学习率 5e-5</li><li><i class="di" style="background:var(--c-third)"></i>仅视频，学习率 1e-5</li><li><i class="dash"></i>从头训练</li></ul>
+          <div id="c-q3" class="chart"></div>
+        </figure>
+      </article>
+
+      <article class="subsec q" id="q4">
+        <header><span class="qn">Q4</span><h3>是否有必要把人手渲染成机械臂？</h3></header>
+        <p class="answer"><span>总体上没有收益。</span></p>
+        <p>在完全相同的视频片段上，渲染成机械臂的视频在各个训练长度下都略低于原始视频，并且使相机变化条件下的成功率下降 11.1 个百分点。</p>
+        <div class="pair lean">
+          <figure class="fig">
+            <p class="sub">LIBERO-Plus</p>
+            <ul class="legend"><li><i class="dot" style="background:var(--c-human)"></i>原始第一视角视频</li><li><i class="sq" style="background:var(--c-robot)"></i>渲染成机械臂的视频</li><li><i class="dash"></i>从头训练</li></ul>
+            <div id="c-q4" class="chart"></div>
+          </figure>
+          <figure class="fig frames">
+            <img src="../assets/fig/human.webp" alt="一帧带有人手的原始第一视角视频" loading="lazy">
+            <img src="../assets/fig/ego2robot.webp" alt="一帧把人手渲染成机械臂的视频" loading="lazy">
+            <figcaption>一帧原始第一视角视频和一帧渲染成机械臂的视频。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="subsec q" id="q5">
+        <header><span class="qn">Q5</span><h3>相机运动如何影响预训练，相机条件能否弥补？</h3></header>
+        <p class="answer"><span>有损害，PRoPE 能弥补大部分。</span></p>
+        <p>在全部八个数据源上预训练时，不加相机条件的模型在相机变化条件下比从头训练低 12.2 个百分点。通过 PRoPE 把相机运动作为条件输入视频专家后，其中 10.2 个百分点得以恢复。</p>
+        <div class="pair">
+          <figure class="fig"><p class="sub">全部扰动</p><div id="c-q5a" class="chart"></div></figure>
+          <figure class="fig"><p class="sub">仅相机变化</p><div id="c-q5b" class="chart"></div></figure>
+        </div>
+      </article>
+    </section>
+
+    <section id="scaling">
+      <h2>第一视角预训练的规模化</h2>
+      <article class="subsec" id="versus">
+      <h3>第一视角预训练与机器人数据预训练</h3>
+      <p>第一视角组把上述方案用于全部 17.5k 小时数据，机器人组使用 8.3k 小时的公开机器人数据。两组的模型相同，都训练 90k 步，批大小为 1,024，两个数据集的 token 总数也几乎相同。</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>预训练数据</th><th>小时数</th><th>样本数</th><th>图像 token</th><th>动作 token</th><th>token 总数</th></tr></thead>
+          <tbody>
+            <tr><td><i class="dot" style="background:var(--c-human)"></i>第一视角</td><td>17.5k</td><td>1.40B</td><td>202B</td><td>44.9B</td><td>247B</td></tr>
+            <tr><td><i class="sq" style="background:var(--c-robot)"></i>机器人</td><td>8.3k</td><td>770M</td><td>222B</td><td>24.6B</td><td>246B</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="fig">
+        <ul class="legend"><li><i class="dot" style="background:var(--c-human)"></i>第一视角，17.5k 小时</li><li><i class="sq" style="background:var(--c-robot)"></i>机器人，8.3k 小时</li><li><i class="dash"></i>从头训练</li></ul>
+        <div class="pair inner">
+          <div><p class="sub">LIBERO-Plus</p><div id="c-scale0" class="chart"></div></div>
+          <div><p class="sub">RoboTwin，干净到随机化</p><div id="c-scale1" class="chart"></div></div>
+        </div>
+        <figcaption>成功率随预训练样本数的变化，横轴为对数坐标。</figcaption>
+      </figure>
+      <p>在不使用任何机器人数据的情况下，第一视角预训练达到了机器人预训练约 90% 的提升，并且差距随预训练变长而缩小。</p>
+      <figure class="fig">
+        <p class="sub">训练 90k 步后达到机器人预训练增益的比例</p>
+        <div id="c-share" class="chart"></div>
+      </figure>
+      </article>
+      <article class="subsec" id="comparison">
+      <h3>与已有方法的比较</h3>
+      <p>预训练阶段不使用机器人数据，我们的模型在随机化 RoboTwin 上与 π<sub>0.5</sub> 持平，在 LIBERO-Plus 上比它低 3.4 个百分点。基线结果取自 InternW0-Δ 的报告。</p>
+      <ul class="legend kinds"><li><i class="sq" style="background:var(--c-human)"></i>人类数据</li><li><i class="sq" style="background:var(--c-robot)"></i>机器人数据</li><li><i class="sq" style="background:var(--c-mixed)"></i>机器人和人类数据</li><li><i class="sq" style="background:var(--c-none)"></i>无具身预训练</li></ul>
+      <div class="pair">
+        <figure class="fig"><p class="sub">RoboTwin，干净到随机化</p><div id="c-robotwin" class="chart"></div></figure>
+        <figure class="fig"><p class="sub">LIBERO-Plus</p><div id="c-liberoplus" class="chart"></div></figure>
+      </div>
+      <details class="more">
+        <summary>LIBERO-PRO 和 RoboDojo 上的结果</summary>
+        <p>在 LIBERO-PRO 上，模型的总成功率为 51.6%，介于 π<sub>0</sub> 和 π<sub>0.5</sub> 之间。在 RoboDojo 上得分为 12.53，高于 Fast-WAM，低于 OpenWAM-α 和 InternW0-Δ。</p>
+        <div class="pair">
+          <figure class="fig"><p class="sub">LIBERO-PRO，四类扰动的总成功率</p><div id="c-liberopro" class="chart"></div></figure>
+          <figure class="fig"><p class="sub">RoboDojo，42 个任务的总得分</p><div id="c-robodojo" class="chart"></div></figure>
+        </div>
+      </details>
+      </article>
+    </section>
+
+    <section id="video">
+      <h2>完整视频</h2>
+      <figure class="fig media">
+        <div class="player tall"><video controls playsinline preload="none" data-poster="../assets/video/full.webp" src="../assets/video/full.mp4"></video></div>
+        <figcaption>时长五分钟，配英文解说。</figcaption>
+      </figure>
+    </section>
+
+    <section id="cite">
+      <h2>资源</h2>
+      <p>代码、模型权重和处理后的第一视角标注现已公开。</p>
+      <div class="actions">
+        <a class="btn dark" data-link="paper" href="#">论文</a>
+        <a class="btn" data-link="arxiv" href="#">arXiv</a>
+        <a class="btn" data-link="code" href="#">代码</a>
+        <a class="btn" data-link="data" href="#">数据</a>
+        <a class="btn" data-link="checkpoints" href="#">模型权重</a>
+      </div>
+      <div class="code">
+        <div class="code-head"><span>BibTeX</span><button class="btn small" id="copy" type="button">复制</button></div>
+        <pre id="bib"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer><div class="container"><span>Lend Me Your Hands</span><a href="#top">回到顶部</a></div></footer>
+</div></div>
+
+<script src="../site.config.js" defer></script>
+<script src="../i18n.zh.js" defer></script>
+<script src="../data.js" defer></script>
+<script src="../charts.js" defer></script>
+<script src="../main.js" defer></script>
+<script src="../motion.js" defer></script>
+<script src="../lang.js" defer></script>
+</body>
+</html>
