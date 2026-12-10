@@ -26,15 +26,19 @@ window.SITE = {
   notes: { "†": "Corresponding authors" },
   links: {                                     // an empty link shows the button as "coming soon"
     paper: "https://kevin2000a.github.io/lend_me_your_hands/assets/paper.pdf",
-    arxiv: "",
+    arxiv: "https://arxiv.org/abs/2612.15069",
     code: "https://github.com/kevin2000A/LendMeYourHands",
     data: "https://huggingface.co/datasets/kevin0002/LendMeYourHands-data",
     checkpoints: "https://huggingface.co/collections/kevin0002/lend-me-your-hands-6b16d5865a972226a80d6a26",
   },
   // BibTeX entry as one string between backticks. Leave empty to hide the block.
   bibtex: `@misc{song2026lend,
-  title  = {Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models},
-  author = {Song, Kaiwen and Wang, Tenghui and Ren, Kerui and He, Yuping and Cui, Jinkai and Guo, Haoyu and Shen, Chunhua and Lu, Tao and Dong, Junting and Yu, Mulin and Zhang, Juyong},
-  year   = {2026}
+  title         = {Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models},
+  author        = {Kaiwen Song and Tenghui Wang and Kerui Ren and Yuping He and Jinkai Cui and Haoyu Guo and Chunhua Shen and Tao Lu and Junting Dong and Mulin Yu and Juyong Zhang},
+  year          = {2026},
+  eprint        = {2612.15069},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.15069}
 }`,
 };
