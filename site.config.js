@@ -29,7 +29,7 @@ window.SITE = {
     arxiv: "https://arxiv.org/abs/2612.15069",
     code: "https://github.com/kevin2000A/LendMeYourHands",
     data: "https://huggingface.co/datasets/kevin0002/LendMeYourHands-data",
-    checkpoints: "https://huggingface.co/collections/kevin0002/lend-me-your-hands-6b16d5865a972226a80d6a26",
+    checkpoints: "https://huggingface.co/collections/kevin0002/lend-me-your-hands",
   },
   // BibTeX entry as one string between backticks. Leave empty to hide the block.
   bibtex: `@misc{song2026lend,

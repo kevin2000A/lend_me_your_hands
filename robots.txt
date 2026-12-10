@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kevin2000a.github.io/lend_me_your_hands/sitemap.xml
